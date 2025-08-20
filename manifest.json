@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Web Crawler",
+  "version": "2.0.0",
+  "description": "A Chrome extension to crawl, extract, and download data from websites.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "downloads"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  }
+}

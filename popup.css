@@ -1,0 +1,217 @@
+/* General Styles */
+:root {
+    --background-color: #f5f5f5;
+    --text-color: #333;
+    --button-bg-color: #4CAF50;
+    --button-hover-color: #45a049;
+    --button-active-color: #3d8b40;
+    --input-border-color: #ccc;
+    --output-bg-color: #fff;
+    --output-border-color: #ddd;
+    --scrollbar-track-color: #f1f1f1;
+    --scrollbar-thumb-color: #888;
+    --scrollbar-thumb-hover-color: #555;
+  }
+  
+  [data-theme="dark"] {
+    --background-color: #1e1e1e;
+    --text-color: #f5f5f5;
+    --button-bg-color: #333;
+    --button-hover-color: #444;
+    --button-active-color: #555;
+    --input-border-color: #555;
+    --output-bg-color: #2d2d2d;
+    --output-border-color: #444;
+    --scrollbar-track-color: #333;
+    --scrollbar-thumb-color: #666;
+    --scrollbar-thumb-hover-color: #888;
+  }
+  
+  body {
+    width: 300px;
+    padding: 15px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+  }
+  
+  .container {
+    text-align: center;
+  }
+  
+  h1 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: var(--button-bg-color);
+  }
+  
+  /* Dark Mode Toggle */
+  .dark-mode-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+  }
+  
+  .dark-mode-toggle label {
+    cursor: pointer;
+    margin-right: 10px;
+    color: var(--text-color);
+  }
+  
+  .dark-mode-toggle input[type="checkbox"] {
+    cursor: pointer;
+  }
+  
+  /* Buttons */
+  button {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    background-color: var(--button-bg-color);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+  }
+  
+  button:hover {
+    background-color: var(--button-hover-color);
+  }
+  
+  button:active {
+    background-color: var(--button-active-color);
+  }
+  
+  /* Input Field */
+  input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+    box-sizing: border-box;
+    border: 1px solid var(--input-border-color);
+    border-radius: 5px;
+    font-size: 14px;
+    background-color: var(--output-bg-color);
+    color: var(--text-color);
+  }
+  
+  /* Output Area */
+  #output {
+    margin-top: 20px;
+    text-align: left;
+  }
+  
+  #data {
+    background-color: var(--output-bg-color);
+    border: 1px solid var(--output-border-color);
+    padding: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    border-radius: 5px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    color: var(--text-color);
+  }
+  
+  /* Custom Scrollbar */
+  #data::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  #data::-webkit-scrollbar-track {
+    background: var(--scrollbar-track-color);
+    border-radius: 5px;
+  }
+  
+  #data::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb-color);
+    border-radius: 5px;
+  }
+  
+  #data::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover-color);
+  }
+  
+  /* Loading Spinner */
+  .loading-spinner {
+    display: none;
+    margin: 10px 0;
+    font-size: 14px;
+    color: var(--button-bg-color);
+  }
+  
+  .loading-spinner::after {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--button-bg-color);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+    margin-left: 10px;
+  }
+  
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  
+  /* Tooltips */
+  button[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    background-color: var(--button-bg-color);
+    color: #fff;
+    padding: 5px;
+    border-radius: 5px;
+    font-size: 12px;
+    margin-top: 5px;
+    z-index: 1;
+  }
+  
+  /* Icons */
+  button i {
+    margin-right: 5px;
+  }
+  /* More specific styling for the Feedback Link */
+.container #feedbackLink { /* Changed selector here */
+  display: block; 
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0 5px 0; 
+  background-color: var(--button-bg-color); /* No !important needed now */
+  color: white; /* No !important needed now */
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: none; 
+  text-align: center; 
+  transition: background-color 0.3s ease;
+  box-sizing: border-box; 
+}
+
+.container #feedbackLink:hover { /* Changed selector here */
+  background-color: var(--button-hover-color); 
+  color: white; 
+}
+
+.container #feedbackLink:active { /* Changed selector here */
+  background-color: var(--button-active-color); 
+}
+
+/* The icon style can remain as is, or you can make it more specific too if needed */
+#feedbackLink i { 
+  margin-right: 5px; 
+}
+/* or .container #feedbackLink i { margin-right: 5px; } */

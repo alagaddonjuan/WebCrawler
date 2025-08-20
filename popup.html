@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Web Crawler</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="dark-mode-toggle">
+      <label for="darkModeToggle">
+        <i class="fas fa-moon"></i> Dark Mode
+      </label>
+      <input type="checkbox" id="darkModeToggle">
+    </div>
+
+    <h1>Web Crawler</h1>
+
+    <button id="downloadMp3" title="Find and download .mp3 audio from this page">
+        <i class="fas fa-file-audio"></i> Download MP3
+    </button>
+    <hr>
+    <button id="extractLinks" title="Extract all links from the page">
+      <i class="fas fa-link"></i> Extract Links
+    </button>
+    <button id="extractImages" title="Extract all images from the page">
+      <i class="fas fa-image"></i> Extract Images
+    </button>
+    <button id="extractText" title="Extract text from the page">
+      <i class="fas fa-text-width"></i> Extract Text
+    </button>
+    <input type="text" id="customSelector" placeholder="Enter a CSS selector">
+    <button id="extractCustom" title="Extract elements matching the custom selector">
+      <i class="fas fa-code"></i> Extract Custom
+    </button>
+
+    <div id="output">
+      <h2>Extracted Data:</h2>
+      <pre id="data"></pre>
+    </div>
+    <div id="loading" class="loading-spinner">Loading...</div>
+
+    <button id="saveData" title="Save the extracted data for the next session">
+        <i class="fas fa-save"></i> Save Data
+    </button>
+    <button id="exportData" title="Export the extracted data as a JSON file">
+        <i class="fas fa-download"></i> Export Data
+    </button>
+    <button id="clearData" title="Clear the output area">
+        <i class="fas fa-trash"></i> Clear Data
+    </button>
+    <a href="mailto:info@q4globalltd.com?subject=Feedback for Web Crawler Extension" id="feedbackLink" class="button-like-link" title="Send feedback to the developer">
+        <i class="fas fa-envelope"></i> Send Feedback
+    </a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
