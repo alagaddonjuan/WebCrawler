@@ -1,166 +1,262 @@
-// Get references to all UI elements
-const downloadMp3Btn = document.getElementById("downloadMp3");
-const extractLinksButton = document.getElementById("extractLinks");
-const extractImagesButton = document.getElementById("extractImages");
-const extractTextButton = document.getElementById("extractText");
-const extractCustomButton = document.getElementById("extractCustom");
-const clearDataButton = document.getElementById("clearData");
-const customSelectorInput = document.getElementById("customSelector");
-const dataOutput = document.getElementById("data");
-const loadingSpinner = document.getElementById("loading");
-const darkModeToggle = document.getElementById("darkModeToggle");
-// New button references
-const saveDataButton = document.getElementById("saveData");
-const exportDataButton = document.getElementById("exportData");
-
-
-// --- Injected function that runs on the target page ---
-function scrapePage(action, selector) {
-    const toAbsoluteUrl = (url) => new URL(url, document.baseURI).href;
-    try {
-        switch (action) {
-            case 'download_mp3':
-                const mp3Links = Array.from(document.querySelectorAll('a[href$=".mp3"]'));
-                if (mp3Links.length > 0) {
-                    const url = toAbsoluteUrl(mp3Links[0].href);
-                    return { type: 'download', payload: { url: url, filename: url.substring(url.lastIndexOf('/') + 1) } };
-                }
-                return null;
-            case 'extract_links':
-                return { type: 'extract', payload: Array.from(document.querySelectorAll("a")).map(a => a.href) };
-            case 'extract_images':
-                return { type: 'extract', payload: Array.from(document.querySelectorAll("img")).map(img => toAbsoluteUrl(img.src)) };
-            case 'extract_text':
-                const texts = Array.from(document.querySelectorAll("p, li, h1, h2, h3, span, div")).map(el => el.textContent.trim()).filter(text => text.length > 10);
-                return { type: 'extract', payload: [...new Set(texts)] };
-            case 'extract_custom':
-                if (!selector) return null;
-                return { type: 'extract', payload: Array.from(document.querySelectorAll(selector)).map(el => el.textContent.trim()) };
-            default:
-                return null;
+document.addEventListener('DOMContentLoaded', () => {
+    // --- UI Element References (Complete & Corrected) ---
+    const ui = {
+        selectors: {
+            container: document.getElementById('containerSelector'),
+            fieldsContainer: document.getElementById('fields-container'),
+            crawlDepth: document.getElementById('crawlDepth'),
+            scopeToggle: document.getElementById('scopeToggle')
+        },
+        buttons: {
+            addField: document.getElementById('addFieldBtn'),
+            startCrawl: document.getElementById('startCrawlBtn'),
+            pauseCrawl: document.getElementById('pauseCrawlBtn'),
+            resumeCrawl: document.getElementById('resumeCrawlBtn'),
+            stopCrawl: document.getElementById('stopCrawlBtn'),
+            exportJson: document.getElementById('exportJsonBtn'),
+            exportCsv: document.getElementById('exportCsvBtn'),
+            clearData: document.getElementById('clearData'),
+            closeModal: document.getElementById('close-modal-btn'),
+            helpIcon: document.getElementById('help-icon'),
+            feedbackBtn: document.getElementById('feedbackBtn')
+        },
+        display: {
+            statusText: document.getElementById('statusText'),
+            data: document.getElementById('data'),
+            activeControls: document.getElementById('active-controls'),
+            tutorialModal: document.getElementById('tutorial-modal')
+        },
+        other: {
+            darkModeToggle: document.getElementById('darkModeToggle')
         }
-    } catch (e) {
-        return null;
+    };
+
+    ui.buttons.feedbackBtn.addEventListener('click', async () => {
+    const { totalCrawls = 0, tagCounts = {} } = await chrome.storage.local.get(["totalCrawls", "tagCounts"]);
+    
+    let body = "Hello, I have some feedback for the Web Crawler extension.\n\n";
+    body += "--- Anonymous Usage Data ---\n";
+    body += `Total crawls initiated: ${totalCrawls}\n`;
+    body += `Selector tags used: ${JSON.stringify(tagCounts)}\n\n`;
+    body += "--------------------------\n";
+
+    const mailtoUrl = `mailto:info@q4globalltd.com?subject=Feedback for Web Crawler&body=${encodeURIComponent(body)}`;
+    window.open(mailtoUrl, '_blank');
+});
+
+    // --- Dynamic Field Management ---
+    let fieldCount = 0;
+    function addField(name = '', selector = '') {
+        fieldCount++;
+        const fieldRow = document.createElement('div');
+        fieldRow.classList.add('field-row');
+        fieldRow.setAttribute('id', `field-row-${fieldCount}`);
+        
+        fieldRow.innerHTML = `
+            <input type="text" placeholder="Field Name (e.g., Title)" value="${name}" class="field-name">
+            <input type="text" placeholder="CSS Selector (e.g., h2)" value="${selector}" class="field-selector">
+            <button class="remove-field-btn" data-row-id="${fieldCount}">-</button>
+        `;
+        
+        ui.selectors.fieldsContainer.appendChild(fieldRow);
+
+        fieldRow.querySelector('.remove-field-btn').addEventListener('click', (e) => {
+            const rowId = e.target.getAttribute('data-row-id');
+            document.getElementById(`field-row-${rowId}`).remove();
+        });
     }
-}
 
-
-// --- Core Popup Functions ---
-
-function startDownload(downloadInfo) {
-    if (!downloadInfo || !downloadInfo.url) {
-        dataOutput.textContent = "Error: Could not get a valid download link.";
-        return;
+    // --- UI State Management ---
+    function updateUiForState(state, data = [], queueLength = 0) {
+        switch (state) {
+            case 'running':
+                ui.display.statusText.textContent = `Crawling... (${queueLength} pages in queue)`;
+                ui.buttons.startCrawl.style.display = 'none';
+                ui.display.activeControls.style.display = 'grid';
+                ui.buttons.pauseCrawl.style.display = 'block';
+                ui.buttons.resumeCrawl.style.display = 'none';
+                if (data.length > 0) {
+                    ui.display.data.textContent = JSON.stringify(data, null, 2);
+                }
+                break;
+            case 'paused':
+                ui.display.statusText.textContent = `Paused. (${queueLength} pages remaining)`;
+                ui.buttons.startCrawl.style.display = 'none';
+                ui.display.activeControls.style.display = 'grid';
+                ui.buttons.pauseCrawl.style.display = 'none';
+                ui.buttons.resumeCrawl.style.display = 'block';
+                break;
+            case 'stopped':
+            default:
+                ui.display.statusText.textContent = 'Ready to crawl.';
+                if (data.length > 0) {
+                   ui.display.statusText.textContent = `Crawl complete! Found ${data.length} items.`;
+                   ui.display.data.textContent = JSON.stringify(data, null, 2);
+                }
+                ui.buttons.startCrawl.style.display = 'block';
+                ui.display.activeControls.style.display = 'none';
+                break;
+        }
     }
-    alert("Download started!"); // Use alert for quick feedback
-    chrome.downloads.download({ 
-        url: downloadInfo.url,
-        filename: downloadInfo.filename
-    });
-}
 
-function executeScraping(action, selector = "") {
-    loadingSpinner.style.display = 'block';
-    dataOutput.textContent = ''; 
-
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (!tabs || tabs.length === 0) {
-            loadingSpinner.style.display = 'none';
+    // --- Data Export Functions ---
+    function exportToCsv() {
+        const jsonData = ui.display.data.textContent;
+        if (!jsonData || jsonData.trim().length <= 2) {
+            alert('Nothing to export!');
             return;
         }
-        chrome.scripting.executeScript({
-            target: { tabId: tabs[0].id },
-            function: scrapePage,
-            args: [action, selector]
-        }, (injectionResults) => {
-            loadingSpinner.style.display = 'none';
-            if (!injectionResults || !injectionResults[0] || !injectionResults[0].result) {
-                dataOutput.textContent = "Could not find any data on the page.";
+        try {
+            const dataArray = JSON.parse(jsonData);
+            if (!Array.isArray(dataArray) || dataArray.length === 0) {
+                alert('No valid data to export as CSV.');
                 return;
             }
-            const result = injectionResults[0].result;
-            if (result.type === 'download') {
-                startDownload(result.payload);
-            } else if (result.type === 'extract') {
-                if (result.payload && result.payload.length > 0) {
-                    dataOutput.textContent = JSON.stringify(result.payload, null, 2);
-                } else {
-                    dataOutput.textContent = "No data found for that request.";
-                }
+
+            const headers = Object.keys(dataArray[0]);
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += headers.join(",") + "\r\n";
+
+            dataArray.forEach(obj => {
+                const row = headers.map(header => {
+                    const value = String(obj[header] || "").replace(/"/g, '""');
+                    return `"${value}"`;
+                }).join(",");
+                csvContent += row + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "crawled-data.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (error) {
+            alert('Could not parse data for CSV export.');
+            console.error("CSV Export Error:", error);
+        }
+    }
+
+    function exportToJson() {
+        const data = ui.display.data.textContent;
+        if (data && data.trim().length > 2) {
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'crawled-data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } else {
+            alert('Nothing to export!');
+        }
+    }
+    
+    // --- EVENT LISTENERS ---
+    
+    // Tutorial Modal Listeners
+    ui.buttons.helpIcon.addEventListener('click', () => ui.display.tutorialModal.classList.remove('hidden'));
+    ui.buttons.closeModal.addEventListener('click', () => ui.display.tutorialModal.classList.add('hidden'));
+    ui.display.tutorialModal.addEventListener('click', (e) => {
+        if (e.target === ui.display.tutorialModal) {
+            ui.display.tutorialModal.classList.add('hidden');
+        }
+    });
+
+    // Main Control Listeners
+    ui.buttons.addField.addEventListener('click', () => addField());
+    ui.buttons.startCrawl.addEventListener('click', () => {
+        const fields = [];
+        const fieldRows = document.querySelectorAll('.field-row');
+        fieldRows.forEach(row => {
+            const name = row.querySelector('.field-name').value.trim();
+            const selector = row.querySelector('.field-selector').value.trim();
+            if (name && selector) {
+                fields.push({ name, selector });
             }
         });
-    });
-}
-
-// --- New Functions for Save/Export ---
-
-function saveData() {
-    const data = dataOutput.textContent;
-    if (data && data.trim().length > 0) {
-        chrome.storage.local.set({ 'savedCrawledData': data }, () => {
-            alert('Data saved!');
-        });
-    } else {
-        alert('Nothing to save!');
-    }
-}
-
-function exportData() {
-    const data = dataOutput.textContent;
-    if (data && data.trim().length > 0) {
-        const blob = new Blob([data], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'extracted-data.json';
-        a.click();
-        URL.revokeObjectURL(url);
-    } else {
-        alert('Nothing to export!');
-    }
-}
-
-
-// --- Event Listeners and Initialization ---
-document.addEventListener('DOMContentLoaded', () => {
-    // Restore Dark Mode
-    chrome.storage.local.get("darkMode", (result) => {
-        if (result.darkMode) {
-            darkModeToggle.checked = true;
-            document.body.setAttribute("data-theme", "dark");
+        const crawlSettings = {
+            action: 'extract_advanced',
+            container: ui.selectors.container.value.trim(),
+            fields: fields,
+            depth: parseInt(ui.selectors.crawlDepth.value, 10),
+            scope: ui.selectors.scopeToggle.checked
+        };
+        if (!crawlSettings.container || crawlSettings.fields.length === 0) {
+            alert("Please specify a container selector and at least one field to extract.");
+            return;
         }
-    });
-    darkModeToggle.addEventListener("change", () => {
-        const isDarkMode = darkModeToggle.checked;
-        document.body.setAttribute("data-theme", isDarkMode ? "dark" : "light");
-        chrome.storage.local.set({ darkMode: isDarkMode });
+        chrome.runtime.sendMessage({ type: 'start-crawl', settings: crawlSettings });
+        updateUiForState('running');
     });
     
-    // Restore saved data
-    chrome.storage.local.get('savedCrawledData', (result) => {
-        if (result.savedCrawledData) {
-            dataOutput.textContent = result.savedCrawledData;
+    ui.buttons.pauseCrawl.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ type: 'pause-crawl' });
+        updateUiForState('paused');
+    });
+
+    ui.buttons.resumeCrawl.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ type: 'resume-crawl' });
+        updateUiForState('running');
+    });
+
+    ui.buttons.stopCrawl.addEventListener('click', () => {
+        chrome.runtime.sendMessage({ type: 'stop-crawl' });
+        updateUiForState('stopped');
+    });
+
+    // Listener for messages from background script
+    chrome.runtime.onMessage.addListener((message) => {
+        if (message.type === 'crawl-status') {
+            ui.display.statusText.textContent = message.payload;
+        } else if (message.type === 'crawl-complete' || message.type === 'crawl-stopped') {
+            updateUiForState('stopped', message.payload);
         }
     });
     
-    // Attach all button click listeners
-    downloadMp3Btn.addEventListener("click", () => executeScraping('download_mp3'));
-    extractLinksButton.addEventListener("click", () => executeScraping('extract_links'));
-    extractImagesButton.addEventListener("click", () => executeScraping('extract_images'));
-    extractTextButton.addEventListener("click", () => executeScraping('extract_text'));
-    extractCustomButton.addEventListener("click", () => {
-        const selector = customSelectorInput.value.trim();
-        if (selector) {
-            executeScraping('extract_custom', selector);
+    // Data Management Listeners
+    ui.buttons.clearData.addEventListener("click", () => {
+        ui.display.data.textContent = '[]'; // Set to empty array for consistency
+    });
+    ui.buttons.exportJson.addEventListener('click', exportToJson);
+    ui.buttons.exportCsv.addEventListener('click', exportToCsv);
+
+
+    // --- Initialization Logic ---
+    (async () => {
+        // Upgraded Dark Mode Logic
+        const { darkMode: savedDarkMode } = await chrome.storage.local.get("darkMode");
+        
+        let isDarkMode;
+        if (savedDarkMode === true || savedDarkMode === false) {
+            isDarkMode = savedDarkMode; // Use saved preference
         } else {
-            alert("Please enter a CSS selector.");
+            isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches; // Use system default
         }
-    });
-    clearDataButton.addEventListener("click", () => {
-        dataOutput.textContent = '';
-        // Also clear the saved data from storage
-        chrome.storage.local.remove('savedCrawledData');
-    });
-    saveDataButton.addEventListener("click", saveData);
-    exportDataButton.addEventListener("click", exportData);
+
+        if (isDarkMode) {
+            document.body.setAttribute("data-theme", "dark");
+            ui.other.darkModeToggle.checked = true;
+        }
+
+        // Add listener for manual toggling
+        ui.other.darkModeToggle.addEventListener("change", () => {
+            const manualDarkMode = ui.other.darkModeToggle.checked;
+            document.body.setAttribute("data-theme", manualDarkMode ? "dark" : "light");
+            chrome.storage.local.set({ darkMode: manualDarkMode }); // Save manual choice
+        });
+        
+        // Check for an ongoing crawl when the popup opens
+        const response = await chrome.runtime.sendMessage({ type: 'get-status' });
+        if (response) {
+            updateUiForState(response.state, response.data, response.queueLength);
+        }
+
+        // Add default fields on startup
+        addField('Title', 'h1');
+        addField('Description', 'p');
+    })();
 });

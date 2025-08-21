@@ -8,51 +8,82 @@
 <body>
   <div class="container">
     <div class="dark-mode-toggle">
-      <label for="darkModeToggle">
-        <i class="fas fa-moon"></i> Dark Mode
-      </label>
+      <label for="darkModeToggle"><i class="fas fa-moon"></i> Dark Mode</label>
       <input type="checkbox" id="darkModeToggle">
     </div>
 
     <h1>Web Crawler</h1>
 
-    <button id="downloadMp3" title="Find and download .mp3 audio from this page">
-        <i class="fas fa-file-audio"></i> Download MP3
-    </button>
-    <hr>
-    <button id="extractLinks" title="Extract all links from the page">
-      <i class="fas fa-link"></i> Extract Links
-    </button>
-    <button id="extractImages" title="Extract all images from the page">
-      <i class="fas fa-image"></i> Extract Images
-    </button>
-    <button id="extractText" title="Extract text from the page">
-      <i class="fas fa-text-width"></i> Extract Text
-    </button>
-    <input type="text" id="customSelector" placeholder="Enter a CSS selector">
-    <button id="extractCustom" title="Extract elements matching the custom selector">
-      <i class="fas fa-code"></i> Extract Custom
-    </button>
+    <div class="advanced-extraction-area">
+        <label for="containerSelector">Container Selector (for each item) 
+    <svg id="help-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="16" height="16">
+        <path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3h58.3c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24V250.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1H222.6c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/>
+    </svg>
+</label>
+        <input type="text" id="containerSelector" placeholder="e.g., .product-card">
+        
+        <label>Fields to Extract:</label>
+        <div id="fields-container">
+            </div>
+        <button id="addFieldBtn" class="control-button"><i class="fas fa-plus-circle"></i> Add Field</button>
+    </div>
 
+    <hr>
+
+    <div class="control-grid">
+        <div>
+            <label for="crawlDepth">Crawl Depth</label>
+            <input type="number" id="crawlDepth" value="0" min="0" title="0 = this page only. 1 = this page and its links, etc.">
+        </div>
+        <div>
+            <label for="scopeToggle">Stay on Site</label>
+            <input type="checkbox" id="scopeToggle" checked>
+        </div>
+    </div>
+
+    <button id="startCrawlBtn" class="start-button">
+        <i class="fas fa-play-circle"></i> Start Crawl
+    </button>
+    
+    <div id="active-controls" class="control-grid" style="display: none;">
+        <button id="pauseCrawlBtn" class="control-button pause-button"><i class="fas fa-pause-circle"></i> Pause</button>
+        <button id="resumeCrawlBtn" class="control-button resume-button" style="display: none;"><i class="fas fa-play-circle"></i> Resume</button>
+        <button id="stopCrawlBtn" class="control-button stop-button"><i class="fas fa-stop-circle"></i> Stop</button>
+    </div>
+    <hr>
+    
+    <div id="status"><p id="statusText">Ready to crawl.</p></div>
     <div id="output">
       <h2>Extracted Data:</h2>
       <pre id="data"></pre>
     </div>
-    <div id="loading" class="loading-spinner">Loading...</div>
-
-    <button id="saveData" title="Save the extracted data for the next session">
-        <i class="fas fa-save"></i> Save Data
-    </button>
-    <button id="exportData" title="Export the extracted data as a JSON file">
-        <i class="fas fa-download"></i> Export Data
-    </button>
-    <button id="clearData" title="Clear the output area">
-        <i class="fas fa-trash"></i> Clear Data
-    </button>
-    <a href="mailto:info@q4globalltd.com?subject=Feedback for Web Crawler Extension" id="feedbackLink" class="button-like-link" title="Send feedback to the developer">
-        <i class="fas fa-envelope"></i> Send Feedback
-    </a>
+    <div class="control-grid">
+        <button id="exportJsonBtn" title="Export as JSON" class="control-button"><i class="fas fa-file-code"></i> Export JSON</button>
+        <button id="exportCsvBtn" title="Export as CSV" class="control-button"><i class="fas fa-file-csv"></i> Export CSV</button>
+    </div>
+    <button id="clearData" title="Clear the output area"><i class="fas fa-trash"></i> Clear Data</button>
+    
+    <button id="feedbackBtn" class="control-button" title="Send feedback to the developer">
+    <i class="fas fa-envelope"></i> Send Feedback
+</button>
   </div>
   <script src="popup.js"></script>
+  <div id="tutorial-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <button id="close-modal-btn" class="close-btn">&times;</button>
+      <h2>How to Use the Advanced Extractor</h2>
+      <p>This tool extracts structured data from a page. See the image below for a visual guide.</p>
+      
+      <img src="tutorial.png" alt="A diagram showing a container element wrapping multiple fields like title and description on a webpage." class="tutorial-image">
+
+      <h4>1. The Container</h4>
+      <p>The <strong>Container Selector</strong> is the CSS selector for the repeating element that holds all the information for a single item (e.g., <code>.product-card</code>).</p>
+      
+      <h4>2. The Fields</h4>
+      <p><strong>Fields</strong> are the specific pieces of data you want to get from *inside* each container (e.g., <code>h2.product-title</code>).</p>
+      
+      <p><small><strong>Tip:</strong> Right-click an element on a page and choose "Inspect" to find its CSS selector.</small></p>
+    </div>
+</div>
 </body>
 </html>

@@ -215,3 +215,219 @@
   margin-right: 5px; 
 }
 /* or .container #feedbackLink i { margin-right: 5px; } */
+
+/* Add these new styles to popup.css */
+
+select {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+  box-sizing: border-box;
+  border: 1px solid var(--input-border-color);
+  border-radius: 5px;
+  font-size: 14px;
+  background-color: var(--output-bg-color);
+  color: var(--text-color);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.control-grid div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.control-grid label {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.control-grid input[type="number"], .control-grid input[type="checkbox"] {
+  cursor: pointer;
+}
+
+input[type="number"] {
+  width: 60px;
+  padding: 5px;
+  text-align: center;
+  border: 1px solid var(--input-border-color);
+  border-radius: 5px;
+  background-color: var(--output-bg-color);
+  color: var(--text-color);
+}
+
+.start-button {
+  /* This now uses the same green variable as your other buttons */
+  background-color: var(--button-bg-color) !important;
+}
+
+.start-button:hover {
+  /* This now uses the same hover green variable */
+  background-color: var(--button-hover-color) !important;
+}
+
+#status {
+  text-align: center;
+  margin: 10px 0;
+}
+
+#statusText {
+  font-size: 14px;
+  margin: 0 0 5px 0;
+}
+
+#progressBar {
+  width: 100%;
+}
+
+.control-button {
+    padding: 8px;
+    font-size: 14px;
+}
+
+.pause-button {
+    background-color: #ffc107 !important; /* Yellow for caution */
+    color: #000 !important;
+}
+
+.resume-button {
+    background-color: #28a745 !important; /* Green for go */
+}
+
+.stop-button {
+    background-color: #dc3545 !important; /* Red for stop */
+}
+
+/* Add these styles for the advanced extraction UI */
+
+.advanced-extraction-area {
+    border: 1px solid var(--input-border-color);
+    border-radius: 5px;
+    padding: 10px;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.advanced-extraction-area label {
+    font-size: 12px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 5px;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.field-row input {
+    margin: 0;
+}
+
+.remove-field-btn {
+    background-color: #dc3545; /* Red */
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-weight: bold;
+    line-height: 24px;
+    text-align: center;
+}
+
+#addFieldBtn {
+    width: 100%;
+    margin-top: 5px;
+    background-color: #28a745; /* Green */
+}
+
+/* Add these styles for the tutorial modal */
+
+#help-icon {
+    cursor: pointer;
+    color: #007BFF;
+    margin-left: 5px;
+    vertical-align: middle; /* Aligns the icon nicely with the text */
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    padding: 20px;
+    border-radius: 8px;
+    width: 280px;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    max-height: 85vh;      /* NEW: Limit the modal's height to 85% of the viewport */
+    overflow-y: auto;      /* NEW: Add a scrollbar only when needed */
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    font-size: 16px;
+    color: var(--button-bg-color);
+}
+
+.modal-content h4 {
+    margin-bottom: 5px;
+}
+
+.modal-content p {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 0;
+}
+
+.modal-content code {
+    background-color: var(--output-bg-color);
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-color);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.tutorial-image {
+    width: 100%;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    border: 1px solid var(--output-border-color);
+}
